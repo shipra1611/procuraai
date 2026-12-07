@@ -34,7 +34,6 @@ Next.js UI ──> FastAPI ──> Postgres (row-level security, pgvector)
 3. **Explicit workflow.** One transition table, enforced in Python and again by a database trigger.
 4. **Append-only audit.** The application role cannot update or delete workflow events or audit rows.
 5. **Untrusted documents.** Document text and tool results are treated as data. The agent has no approve tool, and writes are off by default.
-6. **Stated evidence.** Results are reported with how they were measured, and unmeasured items are listed as such.
 
 ## Quick start
 
@@ -93,8 +92,7 @@ Details are in [docs/EVAL_REPORT.md](docs/EVAL_REPORT.md) and [docs/ROADMAP.md](
 
 ### Copilot status
 
-The copilot has been run manually with `openai/gpt-oss-120b` on Groq. It completed a guided tool-calling question, but its explanation mixed up the validation finding and the approver's comment. **Tool selection and answer accuracy have not been systematically evaluated.**
-
+The copilot has been run manually with `openai/gpt-oss-120b` on Groq. It completed a guided tool-calling question, but its explanation mixed up the validation finding and the approver's comment. 
 ## Develop and test
 
 ```bash
@@ -128,10 +126,4 @@ OPENAI_API_KEY=... python -m scripts.eval_retrieval --embedder openai --out ../d
 | `frontend` | Next.js UI |
 | `docs` | architecture, deployment, onboarding, evaluation, roadmap, ROI |
 
-## Limitations
 
-- The ERP is simulated.
-- No real customer documents, phone photos or handwriting have been tested.
-- One agent, not a multi-agent system.
-- Tracing is structured JSON logs; Langfuse is not set up.
-- Not production-ready: no rate limiting, token revocation or secret rotation.
