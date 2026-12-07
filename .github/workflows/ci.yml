@@ -1,0 +1,38 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16      # exercises the pgvector path (002_vector.sql)
+        env: {POSTGRES_USER: postgres, POSTGRES_PASSWORD: postgres, POSTGRES_DB: postgres}
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 10
+    env:
+      TEST_PG_ADMIN_DSN: postgresql://postgres:postgres@localhost:5432/postgres
+      TEST_PG_APP_BASE: postgresql+asyncpg://procura_app:procura_app@localhost:5432/{db}
+      DATABASE_URL: postgresql+asyncpg://procura_app:procura_app@localhost:5432/procura
+      JWT_SECRET: ci-secret-ci-secret-ci-secret-ci-secret
+    defaults: {run: {working-directory: backend}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: sudo apt-get update && sudo apt-get install -y tesseract-ocr tesseract-ocr-eng
+        working-directory: .
+      - run: pip install -r requirements-dev.txt
+      - run: python -m pytest -q
+      - name: Eval gates (fail the build if a measured metric drops below its floor)
+        run: python -m scripts.ci_evals
+  frontend:
+    runs-on: ubuntu-latest
+    defaults: {run: {working-directory: frontend}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: "20"}
+      - run: npm install --no-audit --no-fund
+      - run: npx tsc --noEmit
+      - run: npm run build

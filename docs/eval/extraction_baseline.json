@@ -1,0 +1,55 @@
+{
+ "n": 1200,
+ "po_exact_match_all": 0.8917,
+ "field_accuracy": {
+  "po_number": 1.0,
+  "supplier": 0.9233,
+  "buyer_state": 1.0,
+  "tax_type": 0.9675,
+  "subtotal": 1.0,
+  "tax": 1.0,
+  "total": 1.0,
+  "lines": 1.0
+ },
+ "exact_match_by_template_test": {
+  "T1": 0.93,
+  "T2": 0.86,
+  "T3": 0.91
+ },
+ "exact_match_by_scan_level": null,
+ "exact_match_by_noise": {
+  "0": 1.0,
+  "1": 0.8605,
+  "2": 0.856
+ },
+ "calibration": {
+  "split": "test",
+  "n": 300,
+  "ece": 0.0096,
+  "reliability": [
+   {
+    "bin": "0.0-0.1",
+    "n": 30,
+    "mean_conf": 0.012,
+    "accuracy": 0.0
+   },
+   {
+    "bin": "0.9-1.0",
+    "n": 270,
+    "mean_conf": 0.991,
+    "accuracy": 1.0
+   }
+  ]
+ },
+ "routing_test": {
+  "t_hi": 0.5,
+  "t_lo": 0.1,
+  "auto_rate": 0.9,
+  "auto_precision": 1.0,
+  "review_rate": 0.1,
+  "reject_rate": 0.0,
+  "failures_caught_pct": 100.0,
+  "llm_calls_saved_pct": 90.0
+ },
+ "extractor": "baseline"
+}

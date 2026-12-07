@@ -1,0 +1,936 @@
+{
+ "products": {
+  "SKU000": {
+   "sku": "SKU000",
+   "name": "Aluminium Gasket 12mm",
+   "mrp": "1383.00",
+   "gst_rate": "5",
+   "moq": 1
+  },
+  "SKU001": {
+   "sku": "SKU001",
+   "name": "Ceramic Bolt 10mm",
+   "mrp": "1243.00",
+   "gst_rate": "5",
+   "moq": 20
+  },
+  "SKU002": {
+   "sku": "SKU002",
+   "name": "Rubber Wire 6mm",
+   "mrp": "938.00",
+   "gst_rate": "28",
+   "moq": 1
+  },
+  "SKU003": {
+   "sku": "SKU003",
+   "name": "Rubber Bolt 16mm",
+   "mrp": "919.00",
+   "gst_rate": "5",
+   "moq": 20
+  },
+  "SKU004": {
+   "sku": "SKU004",
+   "name": "Steel Washer 20mm",
+   "mrp": "1334.00",
+   "gst_rate": "5",
+   "moq": 20
+  },
+  "SKU005": {
+   "sku": "SKU005",
+   "name": "Carbon Sheet 6mm",
+   "mrp": "502.00",
+   "gst_rate": "5",
+   "moq": 20
+  },
+  "SKU006": {
+   "sku": "SKU006",
+   "name": "Nylon Bearing 12mm",
+   "mrp": "345.00",
+   "gst_rate": "5",
+   "moq": 20
+  },
+  "SKU007": {
+   "sku": "SKU007",
+   "name": "Brass Coupling 25mm",
+   "mrp": "1446.00",
+   "gst_rate": "12",
+   "moq": 1
+  },
+  "SKU008": {
+   "sku": "SKU008",
+   "name": "Carbon Filter 20mm",
+   "mrp": "434.00",
+   "gst_rate": "18",
+   "moq": 1
+  },
+  "SKU009": {
+   "sku": "SKU009",
+   "name": "Ceramic Clamp 6mm",
+   "mrp": "1205.00",
+   "gst_rate": "5",
+   "moq": 20
+  },
+  "SKU010": {
+   "sku": "SKU010",
+   "name": "Rubber Rod 20mm",
+   "mrp": "1138.00",
+   "gst_rate": "28",
+   "moq": 5
+  },
+  "SKU011": {
+   "sku": "SKU011",
+   "name": "Cotton Filter 12mm",
+   "mrp": "790.00",
+   "gst_rate": "18",
+   "moq": 2
+  },
+  "SKU012": {
+   "sku": "SKU012",
+   "name": "Nylon Clamp 25mm",
+   "mrp": "549.00",
+   "gst_rate": "5",
+   "moq": 20
+  },
+  "SKU013": {
+   "sku": "SKU013",
+   "name": "Brass Coupling 12mm",
+   "mrp": "1842.00",
+   "gst_rate": "18",
+   "moq": 50
+  },
+  "SKU014": {
+   "sku": "SKU014",
+   "name": "Cotton Bearing 16mm",
+   "mrp": "199.00",
+   "gst_rate": "5",
+   "moq": 20
+  },
+  "SKU015": {
+   "sku": "SKU015",
+   "name": "PVC Gasket 25mm",
+   "mrp": "750.00",
+   "gst_rate": "12",
+   "moq": 10
+  },
+  "SKU016": {
+   "sku": "SKU016",
+   "name": "PVC Wire 20mm",
+   "mrp": "208.00",
+   "gst_rate": "18",
+   "moq": 5
+  },
+  "SKU017": {
+   "sku": "SKU017",
+   "name": "Aluminium Filter 12mm",
+   "mrp": "1237.00",
+   "gst_rate": "28",
+   "moq": 1
+  },
+  "SKU018": {
+   "sku": "SKU018",
+   "name": "Steel Bearing 12mm",
+   "mrp": "1477.00",
+   "gst_rate": "5",
+   "moq": 1
+  },
+  "SKU019": {
+   "sku": "SKU019",
+   "name": "Brass Bracket 16mm",
+   "mrp": "1445.00",
+   "gst_rate": "28",
+   "moq": 5
+  },
+  "SKU020": {
+   "sku": "SKU020",
+   "name": "PVC Bracket 10mm",
+   "mrp": "96.00",
+   "gst_rate": "28",
+   "moq": 5
+  },
+  "SKU021": {
+   "sku": "SKU021",
+   "name": "Nylon Filter 6mm",
+   "mrp": "1061.00",
+   "gst_rate": "5",
+   "moq": 2
+  },
+  "SKU022": {
+   "sku": "SKU022",
+   "name": "Brass Gasket 20mm",
+   "mrp": "557.00",
+   "gst_rate": "28",
+   "moq": 10
+  },
+  "SKU023": {
+   "sku": "SKU023",
+   "name": "Cotton Bolt 8mm",
+   "mrp": "969.00",
+   "gst_rate": "28",
+   "moq": 20
+  },
+  "SKU024": {
+   "sku": "SKU024",
+   "name": "Brass Gasket 25mm",
+   "mrp": "931.00",
+   "gst_rate": "18",
+   "moq": 50
+  },
+  "SKU025": {
+   "sku": "SKU025",
+   "name": "PVC Valve 20mm",
+   "mrp": "1860.00",
+   "gst_rate": "28",
+   "moq": 2
+  },
+  "SKU026": {
+   "sku": "SKU026",
+   "name": "Nylon Bolt 8mm",
+   "mrp": "359.00",
+   "gst_rate": "12",
+   "moq": 50
+  },
+  "SKU027": {
+   "sku": "SKU027",
+   "name": "Rubber Wire 12mm",
+   "mrp": "1752.00",
+   "gst_rate": "12",
+   "moq": 5
+  },
+  "SKU028": {
+   "sku": "SKU028",
+   "name": "Brass Wire 8mm",
+   "mrp": "908.00",
+   "gst_rate": "18",
+   "moq": 20
+  },
+  "SKU029": {
+   "sku": "SKU029",
+   "name": "Carbon Valve 8mm",
+   "mrp": "1464.00",
+   "gst_rate": "5",
+   "moq": 10
+  },
+  "SKU030": {
+   "sku": "SKU030",
+   "name": "Ceramic Sheet 12mm",
+   "mrp": "867.00",
+   "gst_rate": "28",
+   "moq": 1
+  },
+  "SKU031": {
+   "sku": "SKU031",
+   "name": "Cotton Bracket 12mm",
+   "mrp": "177.00",
+   "gst_rate": "12",
+   "moq": 1
+  },
+  "SKU032": {
+   "sku": "SKU032",
+   "name": "Rubber Rod 8mm",
+   "mrp": "275.00",
+   "gst_rate": "18",
+   "moq": 20
+  },
+  "SKU033": {
+   "sku": "SKU033",
+   "name": "Copper Bolt 6mm",
+   "mrp": "1210.00",
+   "gst_rate": "12",
+   "moq": 20
+  },
+  "SKU034": {
+   "sku": "SKU034",
+   "name": "Steel Valve 16mm",
+   "mrp": "102.00",
+   "gst_rate": "5",
+   "moq": 2
+  },
+  "SKU035": {
+   "sku": "SKU035",
+   "name": "Carbon Sheet 8mm",
+   "mrp": "1349.00",
+   "gst_rate": "18",
+   "moq": 5
+  },
+  "SKU036": {
+   "sku": "SKU036",
+   "name": "Carbon Valve 12mm",
+   "mrp": "301.00",
+   "gst_rate": "5",
+   "moq": 10
+  },
+  "SKU037": {
+   "sku": "SKU037",
+   "name": "Cotton Rod 12mm",
+   "mrp": "688.00",
+   "gst_rate": "5",
+   "moq": 2
+  },
+  "SKU038": {
+   "sku": "SKU038",
+   "name": "Steel Clamp 10mm",
+   "mrp": "1566.00",
+   "gst_rate": "18",
+   "moq": 10
+  },
+  "SKU039": {
+   "sku": "SKU039",
+   "name": "Nylon Coupling 6mm",
+   "mrp": "470.00",
+   "gst_rate": "18",
+   "moq": 2
+  }
+ },
+ "suppliers": {
+  "SUP00": {
+   "id": "SUP00",
+   "name": "Tara Steel Works",
+   "state": "GJ",
+   "mov": "9883.00"
+  },
+  "SUP01": {
+   "id": "SUP01",
+   "name": "Ganga Chemicals Traders",
+   "state": "MH",
+   "mov": "6673.00"
+  },
+  "SUP02": {
+   "id": "SUP02",
+   "name": "Zenith Cables Enterprises",
+   "state": "MH",
+   "mov": "15020.00"
+  },
+  "SUP03": {
+   "id": "SUP03",
+   "name": "Zenith Lubricants Industries",
+   "state": "GJ",
+   "mov": "13364.00"
+  },
+  "SUP04": {
+   "id": "SUP04",
+   "name": "Delta Fasteners Agencies",
+   "state": "GJ",
+   "mov": "18227.00"
+  },
+  "SUP05": {
+   "id": "SUP05",
+   "name": "Surya Polymers Distributors",
+   "state": "DL",
+   "mov": "13447.00"
+  },
+  "SUP06": {
+   "id": "SUP06",
+   "name": "Delta Textiles Industries",
+   "state": "GJ",
+   "mov": "13434.00"
+  },
+  "SUP07": {
+   "id": "SUP07",
+   "name": "Orion Packaging Distributors",
+   "state": "TN",
+   "mov": "13701.00"
+  }
+ },
+ "contract_prices": [
+  {
+   "supplier_id": "SUP00",
+   "sku": "SKU005",
+   "price": "458.33"
+  },
+  {
+   "supplier_id": "SUP00",
+   "sku": "SKU016",
+   "price": "187.62"
+  },
+  {
+   "supplier_id": "SUP00",
+   "sku": "SKU033",
+   "price": "1095.05"
+  },
+  {
+   "supplier_id": "SUP00",
+   "sku": "SKU023",
+   "price": "857.57"
+  },
+  {
+   "supplier_id": "SUP00",
+   "sku": "SKU010",
+   "price": "861.47"
+  },
+  {
+   "supplier_id": "SUP00",
+   "sku": "SKU022",
+   "price": "461.75"
+  },
+  {
+   "supplier_id": "SUP00",
+   "sku": "SKU014",
+   "price": "157.01"
+  },
+  {
+   "supplier_id": "SUP00",
+   "sku": "SKU032",
+   "price": "194.43"
+  },
+  {
+   "supplier_id": "SUP00",
+   "sku": "SKU021",
+   "price": "750.13"
+  },
+  {
+   "supplier_id": "SUP00",
+   "sku": "SKU020",
+   "price": "73.92"
+  },
+  {
+   "supplier_id": "SUP00",
+   "sku": "SKU007",
+   "price": "1106.19"
+  },
+  {
+   "supplier_id": "SUP00",
+   "sku": "SKU019",
+   "price": "1261.49"
+  },
+  {
+   "supplier_id": "SUP00",
+   "sku": "SKU025",
+   "price": "1746.54"
+  },
+  {
+   "supplier_id": "SUP00",
+   "sku": "SKU027",
+   "price": "1422.62"
+  },
+  {
+   "supplier_id": "SUP00",
+   "sku": "SKU024",
+   "price": "869.55"
+  },
+  {
+   "supplier_id": "SUP01",
+   "sku": "SKU014",
+   "price": "184.47"
+  },
+  {
+   "supplier_id": "SUP01",
+   "sku": "SKU030",
+   "price": "776.83"
+  },
+  {
+   "supplier_id": "SUP01",
+   "sku": "SKU012",
+   "price": "487.51"
+  },
+  {
+   "supplier_id": "SUP01",
+   "sku": "SKU021",
+   "price": "870.02"
+  },
+  {
+   "supplier_id": "SUP01",
+   "sku": "SKU013",
+   "price": "1372.29"
+  },
+  {
+   "supplier_id": "SUP01",
+   "sku": "SKU038",
+   "price": "1404.70"
+  },
+  {
+   "supplier_id": "SUP01",
+   "sku": "SKU000",
+   "price": "1082.89"
+  },
+  {
+   "supplier_id": "SUP01",
+   "sku": "SKU034",
+   "price": "91.80"
+  },
+  {
+   "supplier_id": "SUP01",
+   "sku": "SKU022",
+   "price": "525.25"
+  },
+  {
+   "supplier_id": "SUP01",
+   "sku": "SKU025",
+   "price": "1486.14"
+  },
+  {
+   "supplier_id": "SUP01",
+   "sku": "SKU020",
+   "price": "76.80"
+  },
+  {
+   "supplier_id": "SUP01",
+   "sku": "SKU002",
+   "price": "878.91"
+  },
+  {
+   "supplier_id": "SUP01",
+   "sku": "SKU026",
+   "price": "316.28"
+  },
+  {
+   "supplier_id": "SUP01",
+   "sku": "SKU036",
+   "price": "223.64"
+  },
+  {
+   "supplier_id": "SUP01",
+   "sku": "SKU003",
+   "price": "672.71"
+  },
+  {
+   "supplier_id": "SUP02",
+   "sku": "SKU038",
+   "price": "1107.16"
+  },
+  {
+   "supplier_id": "SUP02",
+   "sku": "SKU030",
+   "price": "652.85"
+  },
+  {
+   "supplier_id": "SUP02",
+   "sku": "SKU022",
+   "price": "459.53"
+  },
+  {
+   "supplier_id": "SUP02",
+   "sku": "SKU009",
+   "price": "1073.66"
+  },
+  {
+   "supplier_id": "SUP02",
+   "sku": "SKU035",
+   "price": "1053.57"
+  },
+  {
+   "supplier_id": "SUP02",
+   "sku": "SKU008",
+   "price": "362.82"
+  },
+  {
+   "supplier_id": "SUP02",
+   "sku": "SKU001",
+   "price": "1129.89"
+  },
+  {
+   "supplier_id": "SUP02",
+   "sku": "SKU000",
+   "price": "988.85"
+  },
+  {
+   "supplier_id": "SUP02",
+   "sku": "SKU006",
+   "price": "305.33"
+  },
+  {
+   "supplier_id": "SUP02",
+   "sku": "SKU016",
+   "price": "192.19"
+  },
+  {
+   "supplier_id": "SUP02",
+   "sku": "SKU023",
+   "price": "839.15"
+  },
+  {
+   "supplier_id": "SUP02",
+   "sku": "SKU004",
+   "price": "1205.94"
+  },
+  {
+   "supplier_id": "SUP02",
+   "sku": "SKU013",
+   "price": "1527.02"
+  },
+  {
+   "supplier_id": "SUP02",
+   "sku": "SKU031",
+   "price": "160.54"
+  },
+  {
+   "supplier_id": "SUP02",
+   "sku": "SKU026",
+   "price": "330.28"
+  },
+  {
+   "supplier_id": "SUP03",
+   "sku": "SKU001",
+   "price": "1042.88"
+  },
+  {
+   "supplier_id": "SUP03",
+   "sku": "SKU028",
+   "price": "813.57"
+  },
+  {
+   "supplier_id": "SUP03",
+   "sku": "SKU011",
+   "price": "574.33"
+  },
+  {
+   "supplier_id": "SUP03",
+   "sku": "SKU000",
+   "price": "1161.72"
+  },
+  {
+   "supplier_id": "SUP03",
+   "sku": "SKU009",
+   "price": "918.21"
+  },
+  {
+   "supplier_id": "SUP03",
+   "sku": "SKU037",
+   "price": "529.07"
+  },
+  {
+   "supplier_id": "SUP03",
+   "sku": "SKU035",
+   "price": "1204.66"
+  },
+  {
+   "supplier_id": "SUP03",
+   "sku": "SKU030",
+   "price": "717.01"
+  },
+  {
+   "supplier_id": "SUP03",
+   "sku": "SKU007",
+   "price": "1214.64"
+  },
+  {
+   "supplier_id": "SUP03",
+   "sku": "SKU017",
+   "price": "1100.93"
+  },
+  {
+   "supplier_id": "SUP03",
+   "sku": "SKU039",
+   "price": "436.16"
+  },
+  {
+   "supplier_id": "SUP03",
+   "sku": "SKU010",
+   "price": "922.92"
+  },
+  {
+   "supplier_id": "SUP03",
+   "sku": "SKU021",
+   "price": "905.03"
+  },
+  {
+   "supplier_id": "SUP03",
+   "sku": "SKU016",
+   "price": "171.81"
+  },
+  {
+   "supplier_id": "SUP03",
+   "sku": "SKU026",
+   "price": "297.25"
+  },
+  {
+   "supplier_id": "SUP04",
+   "sku": "SKU030",
+   "price": "658.92"
+  },
+  {
+   "supplier_id": "SUP04",
+   "sku": "SKU032",
+   "price": "197.45"
+  },
+  {
+   "supplier_id": "SUP04",
+   "sku": "SKU015",
+   "price": "650.25"
+  },
+  {
+   "supplier_id": "SUP04",
+   "sku": "SKU033",
+   "price": "1084.16"
+  },
+  {
+   "supplier_id": "SUP04",
+   "sku": "SKU016",
+   "price": "192.19"
+  },
+  {
+   "supplier_id": "SUP04",
+   "sku": "SKU012",
+   "price": "405.71"
+  },
+  {
+   "supplier_id": "SUP04",
+   "sku": "SKU028",
+   "price": "798.13"
+  },
+  {
+   "supplier_id": "SUP04",
+   "sku": "SKU008",
+   "price": "375.41"
+  },
+  {
+   "supplier_id": "SUP04",
+   "sku": "SKU026",
+   "price": "264.22"
+  },
+  {
+   "supplier_id": "SUP04",
+   "sku": "SKU003",
+   "price": "846.40"
+  },
+  {
+   "supplier_id": "SUP04",
+   "sku": "SKU034",
+   "price": "96.08"
+  },
+  {
+   "supplier_id": "SUP04",
+   "sku": "SKU014",
+   "price": "150.25"
+  },
+  {
+   "supplier_id": "SUP04",
+   "sku": "SKU010",
+   "price": "1067.44"
+  },
+  {
+   "supplier_id": "SUP04",
+   "sku": "SKU002",
+   "price": "750.40"
+  },
+  {
+   "supplier_id": "SUP04",
+   "sku": "SKU021",
+   "price": "872.14"
+  },
+  {
+   "supplier_id": "SUP05",
+   "sku": "SKU025",
+   "price": "1480.56"
+  },
+  {
+   "supplier_id": "SUP05",
+   "sku": "SKU021",
+   "price": "879.57"
+  },
+  {
+   "supplier_id": "SUP05",
+   "sku": "SKU026",
+   "price": "277.87"
+  },
+  {
+   "supplier_id": "SUP05",
+   "sku": "SKU012",
+   "price": "516.06"
+  },
+  {
+   "supplier_id": "SUP05",
+   "sku": "SKU022",
+   "price": "405.50"
+  },
+  {
+   "supplier_id": "SUP05",
+   "sku": "SKU020",
+   "price": "89.28"
+  },
+  {
+   "supplier_id": "SUP05",
+   "sku": "SKU005",
+   "price": "380.01"
+  },
+  {
+   "supplier_id": "SUP05",
+   "sku": "SKU023",
+   "price": "890.51"
+  },
+  {
+   "supplier_id": "SUP05",
+   "sku": "SKU001",
+   "price": "896.20"
+  },
+  {
+   "supplier_id": "SUP05",
+   "sku": "SKU010",
+   "price": "873.98"
+  },
+  {
+   "supplier_id": "SUP05",
+   "sku": "SKU017",
+   "price": "1145.46"
+  },
+  {
+   "supplier_id": "SUP05",
+   "sku": "SKU014",
+   "price": "148.26"
+  },
+  {
+   "supplier_id": "SUP05",
+   "sku": "SKU028",
+   "price": "807.21"
+  },
+  {
+   "supplier_id": "SUP05",
+   "sku": "SKU035",
+   "price": "1220.85"
+  },
+  {
+   "supplier_id": "SUP05",
+   "sku": "SKU000",
+   "price": "1261.30"
+  },
+  {
+   "supplier_id": "SUP06",
+   "sku": "SKU036",
+   "price": "217.02"
+  },
+  {
+   "supplier_id": "SUP06",
+   "sku": "SKU031",
+   "price": "161.78"
+  },
+  {
+   "supplier_id": "SUP06",
+   "sku": "SKU020",
+   "price": "68.83"
+  },
+  {
+   "supplier_id": "SUP06",
+   "sku": "SKU005",
+   "price": "459.83"
+  },
+  {
+   "supplier_id": "SUP06",
+   "sku": "SKU017",
+   "price": "1005.68"
+  },
+  {
+   "supplier_id": "SUP06",
+   "sku": "SKU003",
+   "price": "721.42"
+  },
+  {
+   "supplier_id": "SUP06",
+   "sku": "SKU011",
+   "price": "662.02"
+  },
+  {
+   "supplier_id": "SUP06",
+   "sku": "SKU027",
+   "price": "1632.86"
+  },
+  {
+   "supplier_id": "SUP06",
+   "sku": "SKU004",
+   "price": "1023.18"
+  },
+  {
+   "supplier_id": "SUP06",
+   "sku": "SKU008",
+   "price": "317.69"
+  },
+  {
+   "supplier_id": "SUP06",
+   "sku": "SKU000",
+   "price": "1150.66"
+  },
+  {
+   "supplier_id": "SUP06",
+   "sku": "SKU037",
+   "price": "522.88"
+  },
+  {
+   "supplier_id": "SUP06",
+   "sku": "SKU002",
+   "price": "681.93"
+  },
+  {
+   "supplier_id": "SUP06",
+   "sku": "SKU025",
+   "price": "1376.40"
+  },
+  {
+   "supplier_id": "SUP06",
+   "sku": "SKU030",
+   "price": "618.17"
+  },
+  {
+   "supplier_id": "SUP07",
+   "sku": "SKU013",
+   "price": "1740.69"
+  },
+  {
+   "supplier_id": "SUP07",
+   "sku": "SKU018",
+   "price": "1224.43"
+  },
+  {
+   "supplier_id": "SUP07",
+   "sku": "SKU028",
+   "price": "690.99"
+  },
+  {
+   "supplier_id": "SUP07",
+   "sku": "SKU032",
+   "price": "223.30"
+  },
+  {
+   "supplier_id": "SUP07",
+   "sku": "SKU011",
+   "price": "683.35"
+  },
+  {
+   "supplier_id": "SUP07",
+   "sku": "SKU017",
+   "price": "1067.53"
+  },
+  {
+   "supplier_id": "SUP07",
+   "sku": "SKU022",
+   "price": "481.25"
+  },
+  {
+   "supplier_id": "SUP07",
+   "sku": "SKU001",
+   "price": "1039.15"
+  },
+  {
+   "supplier_id": "SUP07",
+   "sku": "SKU016",
+   "price": "191.78"
+  },
+  {
+   "supplier_id": "SUP07",
+   "sku": "SKU036",
+   "price": "283.84"
+  },
+  {
+   "supplier_id": "SUP07",
+   "sku": "SKU000",
+   "price": "1074.59"
+  },
+  {
+   "supplier_id": "SUP07",
+   "sku": "SKU029",
+   "price": "1103.86"
+  },
+  {
+   "supplier_id": "SUP07",
+   "sku": "SKU023",
+   "price": "733.53"
+  },
+  {
+   "supplier_id": "SUP07",
+   "sku": "SKU031",
+   "price": "132.75"
+  },
+  {
+   "supplier_id": "SUP07",
+   "sku": "SKU034",
+   "price": "93.84"
+  }
+ ]
+}

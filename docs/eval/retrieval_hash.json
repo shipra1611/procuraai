@@ -1,0 +1,44 @@
+{
+ "embedder": "hash-1536",
+ "n_chunks": 400,
+ "n_questions": 240,
+ "n_contracts": 40,
+ "supplier_detection_accuracy": 1.0,
+ "results": {
+  "bm25": {
+   "recall@1": 0.825,
+   "recall@3": 0.9083,
+   "recall@5": 0.9333,
+   "mrr": 0.866,
+   "ndcg@5": 0.8829
+  },
+  "dense": {
+   "recall@1": 0.4042,
+   "recall@3": 0.7792,
+   "recall@5": 0.85,
+   "mrr": 0.5987,
+   "ndcg@5": 0.6627
+  },
+  "hybrid": {
+   "recall@1": 0.7458,
+   "recall@3": 0.8833,
+   "recall@5": 0.9375,
+   "mrr": 0.8151,
+   "ndcg@5": 0.8455
+  },
+  "hybrid+rerank": {
+   "recall@1": 0.9042,
+   "recall@3": 0.9833,
+   "recall@5": 0.9875,
+   "mrr": 0.9344,
+   "ndcg@5": 0.9477
+  },
+  "hybrid+rerank+supplier_filter": {
+   "recall@1": 0.9042,
+   "recall@3": 0.9875,
+   "recall@5": 0.9917,
+   "mrr": 0.9358,
+   "ndcg@5": 0.9498
+  }
+ }
+}

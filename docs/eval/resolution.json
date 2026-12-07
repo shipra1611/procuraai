@@ -1,0 +1,24 @@
+{
+ "suppliers": {
+  "entities": 60,
+  "positives": 360,
+  "negatives": 30,
+  "precision": 0.9943,
+  "recall": 0.975,
+  "f1": 0.9846,
+  "wrong_match": 2,
+  "missed": 7,
+  "negative_false_matches": 0
+ },
+ "products": {
+  "entities": 60,
+  "positives": 360,
+  "negatives": 30,
+  "precision": 1.0,
+  "recall": 0.9389,
+  "f1": 0.9685,
+  "wrong_match": 0,
+  "missed": 22,
+  "negative_false_matches": 0
+ }
+}

@@ -1,0 +1,26 @@
+{
+ "create": {
+  "requests": 300,
+  "concurrency": 20,
+  "throughput_rps": 175.7,
+  "p50_ms": 108.8,
+  "p95_ms": 163.8,
+  "p99_ms": 186.2
+ },
+ "validate": {
+  "requests": 300,
+  "concurrency": 20,
+  "throughput_rps": 129.3,
+  "p50_ms": 143.4,
+  "p95_ms": 225.9,
+  "p99_ms": 274.9
+ },
+ "consistency": {
+  "workflows_by_state": {
+   "VALIDATED": 300
+  },
+  "validation_runs": 300,
+  "audit_rows": 903
+ },
+ "note": "in-process ASGI, local Postgres, single machine; relative numbers only"
+}

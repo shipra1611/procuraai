@@ -1,0 +1,46 @@
+{
+ "n": 500,
+ "po_exact_match": 1.0,
+ "per_code": {
+  "CONTRACT_PRICE_MISMATCH": {
+   "precision": 1.0,
+   "recall": 1.0,
+   "support": 66
+  },
+  "GST_AMOUNT_MISMATCH": {
+   "precision": 1.0,
+   "recall": 1.0,
+   "support": 40
+  },
+  "GST_RATE_MISMATCH": {
+   "precision": 1.0,
+   "recall": 1.0,
+   "support": 27
+  },
+  "MOQ_VIOLATION": {
+   "precision": 1.0,
+   "recall": 1.0,
+   "support": 18
+  },
+  "MOV_VIOLATION": {
+   "precision": 1.0,
+   "recall": 1.0,
+   "support": 40
+  },
+  "PRICE_ABOVE_MRP": {
+   "precision": 1.0,
+   "recall": 1.0,
+   "support": 27
+  },
+  "TAX_TYPE_MISMATCH": {
+   "precision": 1.0,
+   "recall": 1.0,
+   "support": 31
+  },
+  "TOTAL_MISMATCH": {
+   "precision": 1.0,
+   "recall": 1.0,
+   "support": 45
+  }
+ }
+}

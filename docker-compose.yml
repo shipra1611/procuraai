@@ -1,0 +1,51 @@
+# Whole stack:  docker compose up --build
+# Then seed demo data (see README): docker compose exec api python -m scripts.seed_demo ...
+x-backend-env: &backend-env
+  DATABASE_URL: postgresql+asyncpg://procura_app:procura_app@postgres:5432/procura
+  JWT_SECRET: ${JWT_SECRET:-dev-only-change-me-dev-only-change-me}
+  CORS_ORIGINS: http://localhost:3000
+  BLOB_DIR: /srv/blobs
+  OPENAI_API_KEY: ${OPENAI_API_KEY:-}   # empty => offline stand-ins, copilot returns 503
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: procura
+      POSTGRES_PASSWORD: procura
+      POSTGRES_DB: procura
+    ports: ["5433:5432"]   # host 5433 avoids clashing with a local Postgres
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./backend/migrations:/docker-entrypoint-initdb.d:ro   # runs once, on first start
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U procura"]
+      interval: 5s
+      retries: 10
+
+  api:
+    build: ./backend
+    environment: *backend-env
+    ports: ["8000:8000"]
+    volumes: [blobs:/srv/blobs]
+    depends_on:
+      postgres: {condition: service_healthy}
+
+  worker:
+    build: ./backend
+    command: ["python", "-m", "app.worker"]
+    environment: *backend-env
+    depends_on:
+      postgres: {condition: service_healthy}
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:8000
+    ports: ["3000:3000"]
+    depends_on: [api]
+
+volumes:
+  pgdata:
+  blobs:
