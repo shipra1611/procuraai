@@ -31,7 +31,7 @@ ORG = uuid.UUID("00000000-0000-0000-0000-0000000000d0")
 USERS = [("buyer@demo.test", "Asha Rao", "buyer"), ("buyer2@demo.test", "Vikram Shah", "buyer"),
          ("approver@demo.test", "Meera Iyer", "approver"), ("approver2@demo.test", "Rohan Das", "approver"),
          ("viewer@demo.test", "Demo Viewer", "viewer")]
-PASSWORD = "demo-password"
+PASSWORD = __import__("os").environ.get("DEMO_PASSWORD", "demo-password")
 REJECT_REASONS = ["Price not as per contract", "Quantity below minimum order quantity", "Below supplier minimum order value",
                   "GST does not match product master", "Tax type wrong for the ship-to state", "Totals do not add up",
                   "Duplicate request, raised again by site", "Not needed this quarter"]
