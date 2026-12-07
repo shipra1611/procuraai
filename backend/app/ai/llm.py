@@ -158,8 +158,9 @@ class OpenAIEmbedder:
 
 
 def get_embedder() -> Embedder:
-    return OpenAIEmbedder() if os.environ.get("OPENAI_API_KEY") else HashEmbedder()
-
+    base = os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1")
+    use_openai = os.environ.get("OPENAI_API_KEY") and "api.openai.com" in base
+    return OpenAIEmbedder() if use_openai else HashEmbedder()
 
 def get_llm() -> LLM | None:
     return OpenAILLM() if os.environ.get("OPENAI_API_KEY") else None

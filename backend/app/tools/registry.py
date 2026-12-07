@@ -11,7 +11,7 @@ from typing import Awaitable, Callable
 from uuid import UUID
 
 from fastapi import HTTPException
-from pydantic import BaseModel, Field, ValidationError
+from pydantic import BaseModel, Field, ValidationError, field_validator
 
 from app.api import routes, routes_docs, routes_ops
 from app.auth import ROLE_RANK, Principal
@@ -40,6 +40,11 @@ class ListPOs(BaseModel):
     state: str | None = Field(default=None, description="DRAFT, VALIDATED, PENDING_APPROVAL, APPROVED, ...")
     limit: int = Field(default=20, ge=1, le=100)
 
+    @field_validator("state")
+    @classmethod
+    def upper_state(cls, v: str | None) -> str | None:
+        return v.upper() if v else None
+
 
 class SearchContracts(BaseModel):
     query: str = Field(min_length=2)
@@ -55,6 +60,8 @@ class SupplierName(BaseModel):
 
 
 def _dump(x):
+    if isinstance(x, list):  # list tools must reach the model as JSON, not Python reprs
+        return [_dump(i) for i in x]
     return x.model_dump(mode="json") if hasattr(x, "model_dump") else x
 
 
