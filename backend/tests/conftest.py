@@ -7,6 +7,7 @@ Tests that need the database are skipped when these are not set.
 import os
 import uuid
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import asyncpg
 import httpx
@@ -39,7 +40,7 @@ async def pg():
     root = await asyncpg.connect(admin_dsn)
     await root.execute(f"CREATE DATABASE {dbname}")
     await root.close()
-    adm_dsn = admin_dsn.replace("/postgres?", f"/{dbname}?")
+    adm_dsn = urlsplit(admin_dsn)._replace(path=f"/{dbname}").geturl()  # with or without ?query
     adm = await asyncpg.connect(adm_dsn)
     for m in MIGRATIONS:
         await adm.execute(m.read_text())

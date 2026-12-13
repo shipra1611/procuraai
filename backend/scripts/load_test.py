@@ -13,6 +13,7 @@ import os
 import statistics
 import time
 import uuid
+from urllib.parse import urlsplit
 from pathlib import Path
 
 import asyncpg
@@ -29,7 +30,7 @@ async def main(n_pos: int, conc: int, out: str):
     dbname = f"procura_load_{uuid.uuid4().hex[:6]}"
     root = await asyncpg.connect(admin)
     await root.execute(f"CREATE DATABASE {dbname}")
-    adm = await asyncpg.connect(admin.replace("/postgres?", f"/{dbname}?"))
+    adm = await asyncpg.connect(urlsplit(admin)._replace(path=f"/{dbname}").geturl())
     for m in MIG:
         await adm.execute(m.read_text())
     org, uid = uuid.uuid4(), uuid.uuid4()
