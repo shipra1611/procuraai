@@ -2,6 +2,7 @@ import pytest
 
 from app.agent.graph import run_agent
 from app.ai.llm import ToolCall
+from app.tools.registry import ToolError, call_tool
 from tests.test_agent_mcp import principal, script
 from tests.test_integration import po_body
 from tests.test_workflow import new_po, state, isolate_outbox  # noqa: F401
@@ -43,3 +44,16 @@ async def test_newest_contract_price_wins_on_the_same_day(client, pg, world):
     po_id = (await client.post("/v1/purchase-orders", headers=world["h"], json=body)).json()["id"]
     v = (await client.post(f"/v1/purchase-orders/{po_id}/validate", headers=world["h"])).json()["latest_validation"]
     assert v["passed"], v["findings"]
+
+
+async def test_state_filter_written_in_words_still_finds_orders(client, pg, world):
+    po_id, num = await new_po(client, world, submit=True)
+    viewer = await principal(pg, "a_viewer")
+    r = await call_tool("list_purchase_orders", {"state": "Pending Approval", "limit": 100}, viewer)
+    assert num in [o["po_number"] for o in r]
+
+
+async def test_unknown_state_filter_is_an_error_not_an_empty_list(client, pg, world):
+    viewer = await principal(pg, "a_viewer")
+    with pytest.raises(ToolError, match="PENDING_APPROVAL"):
+        await call_tool("list_purchase_orders", {"state": "awaiting sign-off"}, viewer)

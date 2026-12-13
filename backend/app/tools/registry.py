@@ -16,6 +16,7 @@ from pydantic import BaseModel, Field, ValidationError, field_validator
 from app.api import routes, routes_docs, routes_ops
 from app.auth import ROLE_RANK, Principal
 from app.obs import span
+from app.workflow.state_machine import State
 
 
 class ToolError(Exception):
@@ -43,7 +44,12 @@ class ListPOs(BaseModel):
     @field_validator("state")
     @classmethod
     def upper_state(cls, v: str | None) -> str | None:
-        return v.upper() if v else None
+        if not v:
+            return None
+        name = v.strip().upper().replace(" ", "_").replace("-", "_")
+        if name not in State.__members__:  # an unknown filter must not look like "no such orders"
+            raise ValueError(f"unknown state '{v}'; use one of {', '.join(State.__members__)}")
+        return name
 
 
 class SearchContracts(BaseModel):
