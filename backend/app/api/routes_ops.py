@@ -62,6 +62,7 @@ class DecisionIn(BaseModel):
 
 async def _decide(po_id: UUID, p: Principal, approve: bool, reason: str | None) -> POOut:
     async with tenant_tx(p.org_id) as conn:
+        await conn.execute(text("SELECT 1 FROM workflows WHERE subject_id=:s FOR UPDATE"), {"s": po_id})
         h = await _load_po(conn, po_id)
         if State(h.state) != State.PENDING_APPROVAL:
             raise HTTPException(409, f"PO is not pending approval (is {h.state})")
@@ -164,7 +165,7 @@ async def explain(po_id: UUID, as_of: datetime | None = None, p: Principal = Dep
     last = ap[-1] if ap else None
     why = "No approval decision recorded."
     if last and last.decision:
-        lv = vr[-1] if vr else None
+        lv = next((v for v in reversed(vr) if v.created_at <= last.decided_at), None)
         why = (f"Decision '{last.decision}' by {last.decided_by}; requester {last.requested_by} differs (four-eyes). "
                + ("Validation passed." if lv and lv.passed else
                   f"Validation had errors; override reason: {last.reason!r}." if lv else "No validation on record."))

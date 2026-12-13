@@ -131,7 +131,7 @@ async def set_contract_price(supplier_id: UUID, b: ContractPriceIn,
         if not sup or not prod:
             raise HTTPException(404, "supplier or sku not found")
         cid = (await conn.execute(text(
-            "SELECT id FROM contracts WHERE supplier_id=:s ORDER BY effective_from DESC LIMIT 1"),
+            "SELECT id FROM contracts WHERE supplier_id=:s ORDER BY effective_from DESC, created_at DESC LIMIT 1"),
             {"s": supplier_id})).scalar()
         if cid is None:
             cid = (await conn.execute(text(
@@ -240,6 +240,8 @@ async def validate(po_id: UUID, p: Principal = Depends(require("buyer"))):
         # serialise concurrent validations of the same PO
         state = State((await conn.execute(text(
             "SELECT state FROM workflows WHERE subject_id=:i FOR UPDATE"), {"i": po_id})).scalar_one())
+        if state not in (State.DRAFT, State.VALIDATED, State.PENDING_APPROVAL):
+            raise HTTPException(409, f"PO is already decided or closed (is {state.value}); it cannot be re-validated")
         items = (await conn.execute(text(
             "SELECT i.line_no, pr.sku, i.qty, i.unit_price, i.gst_rate, i.tax_amount "
             "FROM po_items i JOIN products pr ON pr.id = i.product_id AND pr.org_id = i.org_id "
@@ -250,11 +252,12 @@ async def validate(po_id: UUID, p: Principal = Depends(require("buyer"))):
             "SELECT sku,name,mrp,gst_rate,moq FROM products WHERE sku = ANY(:s)"),
             {"s": [r.sku for r in items]})).all()
         cps = (await conn.execute(text(
-            "SELECT pr.sku, cp.price FROM contract_prices cp "
+            "SELECT DISTINCT ON (pr.sku) pr.sku, cp.price FROM contract_prices cp "
             "JOIN contracts c ON c.id = cp.contract_id AND c.org_id = cp.org_id "
             "JOIN products pr ON pr.id = cp.product_id AND pr.org_id = cp.org_id "
             "WHERE c.supplier_id = :s AND c.effective_from <= CURRENT_DATE "
-            "AND (c.effective_to IS NULL OR c.effective_to >= CURRENT_DATE)"), {"s": h.supplier_id})).all()
+            "AND (c.effective_to IS NULL OR c.effective_to >= CURRENT_DATE) "
+            "ORDER BY pr.sku, c.effective_from DESC, c.created_at DESC"), {"s": h.supplier_id})).all()
         md = MasterData(
             products={r.sku: Product(sku=r.sku, name=r.name, mrp=r.mrp, gst_rate=r.gst_rate, moq=r.moq)
                       for r in prods},

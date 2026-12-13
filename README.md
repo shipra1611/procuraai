@@ -101,7 +101,7 @@ pip install -r requirements-dev.txt    # OCR tests also need the tesseract binar
 export TEST_PG_ADMIN_DSN='postgresql://postgres@/postgres?host=/tmp/pgtest&port=5544'
 export TEST_PG_APP_BASE='postgresql+asyncpg://procura_app:procura_app@/{db}?host=/tmp/pgtest&port=5544'
 export JWT_SECRET=<32+ characters>
-python -m pytest -q                    # 76 tests; database tests are skipped without the variables above
+python -m pytest -q                    # 79 tests; database tests are skipped without the variables above
 python -m scripts.ci_evals             # runs evals, enforces floors, rewrites docs/EVAL_REPORT.md
 ```
 
