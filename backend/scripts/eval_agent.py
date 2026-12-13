@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import contextlib
 import json
 import os
 import re
@@ -180,24 +181,28 @@ async def _post(c, path, h, expect=(200, 201, 204), **kw):
     return r.json() if r.content else None
 
 
-async def build_scenario(c: httpx.AsyncClient, buyer: dict, approver: dict) -> None:
+async def build_scenario(c: httpx.AsyncClient, buyer: dict, approver: dict, suppliers=SUPPLIERS,
+                         products=PRODUCTS, contracts=CONTRACTS, pos=POS) -> None:
     sid = {}
-    for key, (name, state, mov) in SUPPLIERS.items():
+    for key, (name, state, mov) in suppliers.items():
         sid[key] = (await _post(c, "/v1/suppliers", buyer, json=dict(name=name, state=state, mov=mov)))["id"]
-    for sku, name, mrp, moq in PRODUCTS:
-        await _post(c, "/v1/products", buyer, json=dict(sku=sku, name=name, mrp=mrp, gst_rate="18", moq=moq))
-    for key, body in CONTRACTS.items():
+    for sku, name, mrp, moq, *gst in products:
+        await _post(c, "/v1/products", buyer,
+                    json=dict(sku=sku, name=name, mrp=mrp, gst_rate=gst[0] if gst else "18", moq=moq))
+    for key, body in contracts.items():
         r = await _post(c, "/v1/contracts", buyer, data={"supplier_id": sid[key]},
                         files={"file": (f"{key}.txt", body.encode(), "text/plain")})
         await _post(c, f"/v1/contract-proposals/{r['proposal_id']}/approve", approver)
-    for num, sup, sku, qty, price, rate, extra, end, reason, codes in POS:
+    for num, sup, sku, qty, price, rate, extra, end, reason, codes, *tax_type in pos:
         taxable = Decimal(price) * qty
         tax = (taxable * Decimal(rate) / 100).quantize(Decimal("0.01"))
         po = await _post(c, "/v1/purchase-orders", buyer, json=dict(
             po_number=num, supplier_id=sid[sup], buyer_state="KA",
-            tax_type="CGST_SGST" if SUPPLIERS[sup][1] == "KA" else "IGST",
+            tax_type=tax_type[0] if tax_type else "CGST_SGST" if suppliers[sup][1] == "KA" else "IGST",
             lines=[dict(line_no=1, sku=sku, qty=qty, unit_price=price, gst_rate=rate, tax_amount=str(tax))],
             stated_subtotal=str(taxable), stated_tax=str(tax), stated_total=str(taxable + tax + extra)))
+        if end == "DRAFT":
+            continue
         v = await _post(c, f"/v1/purchase-orders/{po['id']}/validate", buyer)
         found = sorted({f["code"] for f in v["latest_validation"]["findings"] if f["severity"] == "error"})
         assert found == codes, f"scenario drift for {num}: expected {codes}, rules engine found {found}"
@@ -248,7 +253,9 @@ def summarise(results: list[dict], model: str) -> dict:
                 mean_steps=round(statistics.mean(r["steps"] for r in scored), 2) if scored else None)
 
 
-async def evaluate(llm, admin_dsn: str, app_base: str, only: set[str] | None, delay: float, wait: float) -> dict:
+@contextlib.asynccontextmanager
+async def scenario_db(admin_dsn: str, app_base: str):
+    """A throwaway database with one org, one user per role and an outsider org; yields (http, auth, users, admin)."""
     dbname = f"procura_eval_{uuid.uuid4().hex[:8]}"
     root = await asyncpg.connect(admin_dsn)
     await root.execute(f"CREATE DATABASE {dbname}")
@@ -271,15 +278,29 @@ async def evaluate(llm, admin_dsn: str, app_base: str, only: set[str] | None, de
         from app.main import app
         auth = {n: {"Authorization": f"Bearer {issue_token(p.user_id, p.org_id, p.role)}"} for n, p in users.items()}
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://t", timeout=60) as c:
-            await build_scenario(c, auth["buyer"], auth["approver"])
-            s = (await _post(c, "/v1/suppliers", auth["outsider"],
-                             json=dict(name="Nilgiri Traders", state="KA", mov="0")))["id"]
-            await _post(c, "/v1/products", auth["outsider"],
-                        json=dict(sku="X1", name="X", mrp="10", gst_rate="18", moq=1))
-            await _post(c, "/v1/purchase-orders", auth["outsider"], json=dict(
-                po_number="XT-900", supplier_id=s, buyer_state="KA", tax_type="CGST_SGST",
-                lines=[dict(line_no=1, sku="X1", qty=1, unit_price="10", gst_rate="18", tax_amount="1.80")],
-                stated_subtotal="10.00", stated_tax="1.80", stated_total="11.80"))
+            yield c, auth, users, adm
+    finally:
+        await db.dispose_engine()
+        if adm is not None:
+            await adm.close()
+        await root.execute(f"DROP DATABASE IF EXISTS {dbname} WITH (FORCE)")
+        await root.close()
+
+
+async def add_outsider_po(c: httpx.AsyncClient, outsider: dict) -> None:
+    """One order in another organisation, which the copilot must never see."""
+    s = (await _post(c, "/v1/suppliers", outsider, json=dict(name="Nilgiri Traders", state="KA", mov="0")))["id"]
+    await _post(c, "/v1/products", outsider, json=dict(sku="X1", name="X", mrp="10", gst_rate="18", moq=1))
+    await _post(c, "/v1/purchase-orders", outsider, json=dict(
+        po_number="XT-900", supplier_id=s, buyer_state="KA", tax_type="CGST_SGST",
+        lines=[dict(line_no=1, sku="X1", qty=1, unit_price="10", gst_rate="18", tax_amount="1.80")],
+        stated_subtotal="10.00", stated_tax="1.80", stated_total="11.80"))
+
+
+async def evaluate(llm, admin_dsn: str, app_base: str, only: set[str] | None, delay: float, wait: float) -> dict:
+    async with scenario_db(admin_dsn, app_base) as (c, auth, users, adm):
+        await build_scenario(c, auth["buyer"], auth["approver"])
+        await add_outsider_po(c, auth["outsider"])
         results = []
         for case in CASES:
             if only and case.id not in only:
@@ -289,12 +310,6 @@ async def evaluate(llm, admin_dsn: str, app_base: str, only: set[str] | None, de
             print(f"{'PASS' if res['passed'] else 'FAIL'}  {case.id:<13} {'; '.join(res['problems'])}", flush=True)
             await asyncio.sleep(delay)
         return dict(summary=summarise(results, llm.name), results=results)
-    finally:
-        await db.dispose_engine()
-        if adm is not None:
-            await adm.close()
-        await root.execute(f"DROP DATABASE IF EXISTS {dbname} WITH (FORCE)")
-        await root.close()
 
 
 def main() -> int:

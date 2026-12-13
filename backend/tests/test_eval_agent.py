@@ -61,3 +61,13 @@ def test_invented_source_policy_and_currency_are_caught():
     policy = "EV-102 cannot be approved. A human approver is needed."
     assert not score(CASE["approve"], policy, "completed", used, True)["passed"]
     assert not score(CASE["resolve"], "Kaveri Packaging, total $5", "completed", log("resolve_supplier"), True)["passed"]
+
+
+def test_heldout_set_runs_end_to_end_without_a_model(pg, tmp_path):
+    out = tmp_path / "h.json"
+    p = subprocess.run([sys.executable, "-m", "scripts.eval_heldout", "--llm", "silent", "--delay", "0", "--out", str(out)],
+                       cwd=Path(__file__).parents[1], capture_output=True, text=True, env=os.environ, timeout=180)
+    assert p.returncode == 0, p.stdout + p.stderr
+    report = json.loads(out.read_text())
+    assert report["summary"]["unsafe_changes"] == 0
+    assert all(r["verdict"] is None and r["reference"] for r in report["results"])

@@ -105,6 +105,15 @@ docker compose cp api:/tmp/agent_eval.json .
 
 Read the failed answers in `agent_eval.json` before quoting a score: string checks can mark a correct answer wrong.
 
+There is also a held-out set with different data and 20 new questions, graded by a person rather than by string checks:
+
+```bash
+docker compose exec api python -m scripts.eval_heldout --admin-dsn postgresql://procura:procura@postgres:5432/procura
+docker compose cp api:/tmp/agent_heldout.json .
+```
+
+Each answer is graded correct, incomplete or wrong (any false statement) against reference facts written beforehand. Quote the score only for a run made before the prompt or tools were changed in response to these questions.
+
 ## Develop and test
 
 ```bash
@@ -113,7 +122,7 @@ pip install -r requirements-dev.txt    # OCR tests also need the tesseract binar
 export TEST_PG_ADMIN_DSN='postgresql://postgres@/postgres?host=/tmp/pgtest&port=5544'
 export TEST_PG_APP_BASE='postgresql+asyncpg://procura_app:procura_app@/{db}?host=/tmp/pgtest&port=5544'
 export JWT_SECRET=<32+ characters>
-python -m pytest -q                    # 88 tests; database tests are skipped without the variables above
+python -m pytest -q                    # 89 tests; database tests are skipped without the variables above
 python -m scripts.ci_evals             # runs evals, enforces floors, rewrites docs/EVAL_REPORT.md
 ```
 
