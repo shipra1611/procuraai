@@ -16,7 +16,7 @@ export default function Contracts() {
   async function upload(f: File) { setErr(null); setMsg(null);
     try { const fd = new FormData(); fd.append("supplier_id", sup); fd.append("file", f);
       const r = await api("/v1/contracts", { method: "POST", body: fd });
-      setMsg(`Indexed ${r.chunks} sections. ${r.proposed_prices} price(s) proposed for approval (${r.unverified_prices} dropped: evidence not found in the contract).`); loadProps();
+      setMsg(`Indexed ${r.chunks} sections. ${r.proposed_prices} price(s) proposed for approval (${r.unverified_prices} dropped: could not be verified against the contract, check the document).`); loadProps();
     } catch (e: any) { setErr(e.message); } }
   async function decide(id: string, what: "approve" | "reject") { setErr(null);
     try { const r = await api(`/v1/contract-proposals/${id}/${what}`, { method: "POST" }); setMsg(what === "approve" ? `Approved: ${r.applied} contract prices are now enforced.` : "Rejected."); loadProps(); }
@@ -44,7 +44,7 @@ export default function Contracts() {
           <div key={p.id} className="mb-3 rounded-md border border-slate-200 p-3"><div className="flex items-center justify-between">
             <div className="font-medium">{p.supplier} <span className="text-sm font-normal text-slate-500">· {p.prices.length} prices · {p.payment_terms ?? "no payment terms found"}</span></div>
             {can(role, "approver") && <div className="flex gap-2"><Button onClick={() => decide(p.id, "approve")}>Approve</Button><Button variant="ghost" onClick={() => decide(p.id, "reject")}>Reject</Button></div>}</div>
-            <ul className="mt-2 grid gap-1 text-xs text-slate-600 md:grid-cols-2">{p.prices.slice(0, 6).map((x: any) => <li key={x.sku}><b>{x.sku}</b> ₹{x.price} <span className="text-slate-400">“{x.evidence.slice(0, 60)}”</span></li>)}</ul></div>))}
+            <ul className="mt-2 grid gap-1 text-xs text-slate-600 md:grid-cols-2">{p.prices.slice(0, 6).map((x: any) => <li key={x.sku}><b>{x.sku}</b> ₹{x.price} <span className="text-slate-400">“{x.evidence}”</span></li>)}</ul></div>))}
       </Card>
     </div>
   );

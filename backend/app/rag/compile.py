@@ -3,6 +3,7 @@ verbatim evidence quote that is checked against the source text, and a human app
 the deterministic engine ever uses it."""
 from __future__ import annotations
 
+import logging
 import re
 from decimal import Decimal
 
@@ -29,14 +30,25 @@ def compile_contract(text: str) -> dict:
                 payment_evidence=m.group(0) if m else None)
 
 
+def _sku_pattern(sku: str) -> re.Pattern:
+    """Match this product code exactly (SKU50 must not match SKU505), allowing "SKU-505" or "SKU 505"."""
+    body = r"[\s-]?".join(map(re.escape, re.sub(r"[\s-]", "", sku)))
+    return re.compile(rf"(?<![A-Za-z0-9]){body}(?![A-Za-z0-9])", re.I)
+
+
+def _stated_prices(source: str, sku: re.Pattern) -> set[Decimal]:
+    """Every price the contract states on a line naming this product."""
+    return {Decimal(m.replace(",", "")) for ln in source.splitlines() if sku.search(ln) for m in PRICE.findall(ln)}
+
+
 def verify_evidence(source: str, proposal: dict) -> dict:
-    """Drop (and report) any proposed price whose evidence is not verbatim in the source
-    or does not contain the proposed price."""
+    """Drop (and report) any proposed price unless its evidence is verbatim in the source and names
+    the product, and that amount is the only price the contract states on lines naming the product.
+    The amount is read from those lines, not from the quote, which may span several lines."""
     ok, bad = [], []
     for p in proposal["prices"]:
-        ev = p.get("evidence", "")
-        digits = p["price"].rstrip("0").rstrip(".") if "." in p["price"] else p["price"]
-        if ev and ev in source and digits.replace(",", "") in ev.replace(",", ""):
+        ev, sku, price = p.get("evidence", ""), _sku_pattern(p["sku"]), Decimal(p["price"])
+        if ev and ev in source and sku.search(ev) and _stated_prices(source, sku) == {price}:
             ok.append(p)
         else:
             bad.append(p)
@@ -50,8 +62,20 @@ COMPILE_SYSTEM = (
 
 
 async def compile_with_llm(llm: LLM, text: str) -> dict:
-    raw = await llm.complete_json(COMPILE_SYSTEM, f"<contract>\n{text}\n</contract>", {"type": "object"})
-    prices = [dict(sku=re.sub(r"[\s-]", "", str(p["sku"]).upper()),
-                   price=str(Decimal(str(p["price"]).replace(",", "")).quantize(Decimal("0.01"))),
-                   evidence=str(p.get("evidence", ""))) for p in raw.get("prices", [])]
-    return verify_evidence(text, dict(prices=prices, payment_terms=raw.get("payment_terms")))
+    """The model proposes; the built-in parser fills any product the model missed or got wrong.
+    Both go through the same checks, so a model failure never blocks an upload."""
+    parsed = verify_evidence(text, compile_contract(text))
+    try:
+        raw = await llm.complete_json(COMPILE_SYSTEM, f"<contract>\n{text}\n</contract>", {"type": "object"})
+        prices = [dict(sku=re.sub(r"[\s-]", "", str(p["sku"]).upper()),
+                       price=str(Decimal(str(p["price"]).replace(",", "")).quantize(Decimal("0.01"))),
+                       evidence=str(p.get("evidence", ""))) for p in raw.get("prices", [])]
+        model = verify_evidence(text, dict(prices=prices, payment_terms=raw.get("payment_terms")))
+    except Exception:
+        logging.getLogger(__name__).warning("contract model failed; using the built-in parser", exc_info=True)
+        return parsed
+    have = {p["sku"] for p in model["prices"]}
+    model["prices"] += [p for p in parsed["prices"] if p["sku"] not in have]
+    model["rejected"] += [p for p in parsed["rejected"] if p["sku"] not in {r["sku"] for r in model["rejected"]} | have]
+    model["payment_terms"] = model["payment_terms"] or parsed["payment_terms"]
+    return model
