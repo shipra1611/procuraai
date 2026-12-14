@@ -5,6 +5,7 @@ tool results are wrapped as untrusted data, every call is logged. No approve/exe
 from __future__ import annotations
 
 import json
+import logging
 import time
 import uuid
 from dataclasses import dataclass, field
@@ -28,10 +29,16 @@ SYSTEM = (
     "come from the product master, minimum order value from the supplier master, and only agreed prices and terms "
     "from contracts. A buyer submits a validated PO for approval; an approver then approves or rejects it, and may "
     "approve one with validation errors by writing an override reason. Do not invent policies or features. "
-    "Refer to people by role, not by ID.")
+    "Refer to people by role, not by ID, to suppliers by name and to orders by PO number.\n"
+    "What the app does: a buyer can submit a VALIDATED order for approval even when validation found errors; "
+    "say what the errors are when you submit it. Errors never block approval outright, they require the "
+    "approver's written reason. A buyer can cancel a draft, validated or pending order. Orders cannot be edited "
+    "or deleted, and rejected or cancelled orders cannot be resubmitted; a correction means a new order. "
+    "Validation findings are the system's checks; an approval or rejection reason is a person's decision, so "
+    "report them separately. Do not run validation unless the user asks for it.")
 FINAL_STEP = ("No more tool calls are available. Answer now in plain text from the tool results above, "
               "and say what you could not check.")
-MAX_RESULT_CHARS = 4000
+MAX_RESULT_CHARS = 6000
 
 
 class State(TypedDict):
@@ -85,6 +92,8 @@ def build_graph(llm: LLM, p: Principal, allow_writes: bool, max_steps: int, max_
                 except ToolError as e:
                     err = str(e)
             content = f"ERROR: {err}" if err else res[:MAX_RESULT_CHARS]
+            if res and len(res) > MAX_RESULT_CHARS:
+                content += " [result cut off here; narrow the query to see the rest]"
             log.append(dict(tool=c.name, arguments=c.arguments, result=None if err else res[:500], error=err,
                             duration_ms=int((time.perf_counter() - t0) * 1000)))
             msgs.append({"role": "tool", "tool_call_id": c.id,
@@ -122,6 +131,7 @@ async def run_agent(llm: LLM, p: Principal, question: str, allow_writes: bool = 
             out = await graph.ainvoke(init, {"recursion_limit": 4 * max_steps + 4})
             res = AgentResult(out["answer"] or "", out["status"], out["steps"], log)
         except Exception as e:  # never leak provider errors to the caller
+            logging.getLogger(__name__).warning("agent run failed", exc_info=True)
             res = AgentResult("The assistant failed to complete this request.", "failed", 0, log)
             log.append(dict(tool="-", arguments={}, result=None, error=f"{type(e).__name__}", duration_ms=0))
     if persist:

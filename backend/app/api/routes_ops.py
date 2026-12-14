@@ -38,7 +38,10 @@ async def list_pos(state: str | None = None, limit: int = 100, p: Principal = De
             "SELECT po.*, w.state FROM purchase_orders po JOIN workflows w ON w.subject_id = po.id AND w.org_id = po.org_id "
             "WHERE (CAST(:s AS text) IS NULL OR w.state = :s) ORDER BY po.created_at DESC LIMIT :l"),
             {"s": state, "l": min(limit, 500)})).all()
-    return [_out(r, r.state) for r in rows]
+        latest = {v.po_id: v for v in (await conn.execute(text(
+            "SELECT DISTINCT ON (po_id) po_id, passed, findings FROM validation_runs WHERE po_id = ANY(:ids) "
+            "ORDER BY po_id, created_at DESC, id"), {"ids": [r.id for r in rows]})).all()}
+    return [_out(r, r.state, latest.get(r.id)) for r in rows]
 
 
 @router.post("/purchase-orders/{po_id}/submit", response_model=POOut)

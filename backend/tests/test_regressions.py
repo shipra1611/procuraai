@@ -57,3 +57,38 @@ async def test_unknown_state_filter_is_an_error_not_an_empty_list(client, pg, wo
     viewer = await principal(pg, "a_viewer")
     with pytest.raises(ToolError, match="PENDING_APPROVAL"):
         await call_tool("list_purchase_orders", {"state": "awaiting sign-off"}, viewer)
+
+
+async def test_order_list_shows_validation_results_and_supplier_names(client, pg, world):
+    po_id, num = await new_po(client, world, price="110", submit=True)
+    viewer = await principal(pg, "a_viewer")
+    rows = await call_tool("list_purchase_orders", {"limit": 100}, viewer)
+    row = next(r for r in rows if r["po_number"] == num)
+    assert row["validation"] == "failed" and "PRICE_ABOVE_MRP" in row["errors"] and row["supplier"]
+    api = (await client.get("/v1/purchase-orders", params={"limit": 100}, headers=world["hv"])).json()
+    assert next(r for r in api if r["po_number"] == num)["latest_validation"]["passed"] is False
+
+
+async def test_tools_accept_po_numbers_within_the_tenant_only(client, pg, world):
+    po_id, num = await new_po(client, world)
+    viewer = await principal(pg, "a_viewer")
+    r = await call_tool("get_purchase_order", {"po_id": num}, viewer)
+    assert r["id"] == po_id and r["supplier"]
+    with pytest.raises(ToolError, match="404"):
+        await call_tool("get_purchase_order", {"po_id": num}, await principal(pg, "b_buyer"))
+
+
+async def test_buyer_can_submit_a_flagged_order_by_number(client, pg, world):
+    po_id, num = await new_po(client, world, price="110")
+    buyer = await principal(pg, "a_buyer")
+    r = await call_tool("request_approval", {"po_id": num}, buyer, allow_writes=True)
+    assert r["state"] == "PENDING_APPROVAL" and r["latest_validation"]["passed"] is False
+
+
+async def test_scorecard_counts_are_explicit(client, pg, world):
+    await new_po(client, world, price="110")
+    viewer = await principal(pg, "a_viewer")
+    sid = (await call_tool("list_purchase_orders", {"limit": 1}, viewer))[0]["supplier_id"]
+    s = await call_tool("get_supplier_scorecard", {"supplier_id": sid}, viewer)
+    assert s["validated_orders"] == s["validated_orders_without_errors"] + s["validated_orders_with_errors"]
+    assert s["validated_orders_with_errors"] >= 1

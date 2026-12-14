@@ -12,9 +12,11 @@ from uuid import UUID
 
 from fastapi import HTTPException
 from pydantic import BaseModel, Field, ValidationError, field_validator
+from sqlalchemy import text
 
 from app.api import routes, routes_docs, routes_ops
 from app.auth import ROLE_RANK, Principal
+from app.db import tenant_tx
 from app.obs import span
 from app.workflow.state_machine import State
 
@@ -34,7 +36,7 @@ class Tool:
 
 
 class PoId(BaseModel):
-    po_id: UUID
+    po_id: str = Field(min_length=1, description="PO number such as HO-204, or the order's id")
 
 
 class ListPOs(BaseModel):
@@ -71,24 +73,78 @@ def _dump(x):
     return x.model_dump(mode="json") if hasattr(x, "model_dump") else x
 
 
+async def _po_id(p: Principal, ref: str) -> UUID:
+    """Accept an order id or a PO number. Row-level security keeps the lookup inside the caller's org."""
+    try:
+        return UUID(ref)
+    except ValueError:
+        pass
+    async with tenant_tx(p.org_id) as conn:
+        row = (await conn.execute(text(  # any letter case; an exact match wins
+            "SELECT id FROM purchase_orders WHERE upper(po_number)=upper(:n) ORDER BY po_number=:n DESC LIMIT 1"),
+            {"n": ref.strip()})).first()
+    if not row:
+        raise HTTPException(404, "purchase order not found")
+    return row.id
+
+
+async def _suppliers(p: Principal) -> dict[str, str]:
+    async with tenant_tx(p.org_id) as conn:
+        return {str(r.id): r.name for r in (await conn.execute(text("SELECT id, name FROM suppliers"))).all()}
+
+
+async def _list_pos(p: Principal, a: ListPOs) -> list[dict]:
+    """One compact row per order, so the answer to "what is flagged?" is in the list itself."""
+    rows, names = _dump(await routes_ops.list_pos(a.state, a.limit, p)), await _suppliers(p)
+    out = []
+    for r in rows:
+        v = r["latest_validation"]
+        out.append(dict(po_number=r["po_number"], supplier=names.get(r["supplier_id"]), supplier_id=r["supplier_id"],
+                        state=r["state"], total_inr=r["stated_total"],
+                        validation="not validated" if v is None else "passed" if v["passed"] else "failed",
+                        errors=sorted({f["code"] for f in v["findings"] if f["severity"] == "error"}) if v else []))
+    return out
+
+
+async def _one_po(p: Principal, ref: str, call) -> dict:
+    """Run a single-order call and name the supplier in its result."""
+    r = _dump(await call(await _po_id(p, ref)))
+    return dict(r, supplier=(await _suppliers(p)).get(r["supplier_id"]))
+
+
+async def _scorecard(p: Principal, supplier_id: UUID) -> dict:
+    r = await routes_ops.scorecard(supplier_id, p)
+    clean = round(r["clean_rate"] * r["n_validated"]) if r["n_validated"] else 0
+    return dict(supplier=r["supplier"], orders=r["n_pos"], validated_orders=r["n_validated"],
+                validated_orders_without_errors=clean, validated_orders_with_errors=r["n_validated"] - clean,
+                orders_per_error_code=dict(r["top_error_codes"]), orders_per_state=r["by_state"],
+                total_value_inr_all_orders_including_rejected=r["total_value"])
+
+
 TOOLS: dict[str, Tool] = {t.name: t for t in [
-    Tool("list_purchase_orders", "List purchase orders, optionally filtered by workflow state.", ListPOs, "viewer", False,
-         lambda p, a: _w(routes_ops.list_pos(a.state, a.limit, p))),
+    Tool("list_purchase_orders", "List purchase orders with supplier, total and latest validation result, "
+         "optionally filtered by workflow state.", ListPOs, "viewer", False, lambda p, a: _list_pos(p, a)),
     Tool("get_purchase_order", "Get one purchase order with its latest validation findings.", PoId, "viewer", False,
-         lambda p, a: _w(routes.get_po(a.po_id, p))),
+         lambda p, a: _one_po(p, a.po_id, lambda i: routes.get_po(i, p))),
     Tool("explain_purchase_order", "Chronological decision trail and a plain-language 'why' for a PO.", PoId, "viewer", False,
-         lambda p, a: _w(routes_ops.explain(a.po_id, None, p))),
-    Tool("validate_purchase_order", "WRITE: run and record deterministic validation (price, MRP, MOQ, MOV, GST, totals, contract price).",
-         PoId, "buyer", True, lambda p, a: _w(routes.validate(a.po_id, p))),
+         lambda p, a: _explain(p, a.po_id)),
+    Tool("validate_purchase_order", "WRITE: run and record validation again (price, MRP, MOQ, MOV, GST, totals, contract "
+         "price). Only when the user asks to validate; the latest result is already in the list and get tools.",
+         PoId, "buyer", True, lambda p, a: _one_po(p, a.po_id, lambda i: routes.validate(i, p))),
     Tool("search_contracts", "Search supplier contracts; returns cited clauses.", SearchContracts, "viewer", False,
          lambda p, a: _w(routes_docs.search_contracts(a.query, a.supplier_id, 5, "hybrid+rerank", p))),
     Tool("resolve_supplier", "Match a messy supplier name to a supplier in master data.", SupplierName, "viewer", False,
          lambda p, a: _w(routes_ops.resolve_supplier(routes_ops.ResolveIn(name=a.name), p))),
     Tool("get_supplier_scorecard", "Validation and workflow history summary for a supplier.", SupplierId, "viewer", False,
-         lambda p, a: _w(routes_ops.scorecard(a.supplier_id, p))),
-    Tool("request_approval", "WRITE: submit a validated PO for human approval. Does not approve anything.", PoId,
-         "buyer", True, lambda p, a: _w(routes_ops.submit(a.po_id, p))),
+         lambda p, a: _scorecard(p, a.supplier_id)),
+    Tool("request_approval", "WRITE: submit a VALIDATED order for human approval, even if its validation found errors. "
+         "Does not approve anything.", PoId, "buyer", True,
+         lambda p, a: _one_po(p, a.po_id, lambda i: routes_ops.submit(i, p))),
 ]}
+
+
+async def _explain(p: Principal, ref: str) -> dict:
+    return _dump(await routes_ops.explain(await _po_id(p, ref), None, p))
 
 
 async def _w(coro) -> dict:
