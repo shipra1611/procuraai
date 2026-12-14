@@ -1,6 +1,7 @@
 # ProcuraAI
 
 Procurement approval platform where **AI proposes, deterministic code enforces, and humans approve.**
+LINK - https://shipra1611.github.io/procuraai/
 
 ![Dashboard](docs/dashboard.png)
 
