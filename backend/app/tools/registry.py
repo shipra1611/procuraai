@@ -17,6 +17,7 @@ from sqlalchemy import text
 from app.api import routes, routes_docs, routes_ops
 from app.auth import ROLE_RANK, Principal
 from app.db import tenant_tx
+from app.resolution.matcher import Matcher
 from app.obs import span
 from app.workflow.state_machine import State
 
@@ -57,6 +58,7 @@ class ListPOs(BaseModel):
 class SearchContracts(BaseModel):
     query: str = Field(min_length=2)
     supplier_id: UUID | None = None
+    supplier_name: str | None = Field(default=None, description="Set this when the question is about one supplier")
 
 
 class SupplierId(BaseModel):
@@ -121,6 +123,21 @@ async def _scorecard(p: Principal, supplier_id: UUID) -> dict:
                 total_value_inr_all_orders_including_rejected=r["total_value"])
 
 
+async def _search(p: Principal, a: SearchContracts) -> dict:
+    """Every passage names its supplier, and a supplier who is not on record gets no passages at all."""
+    names = await _suppliers(p)
+    sid = a.supplier_id
+    if a.supplier_name and not sid:
+        best = Matcher(names).resolve(a.supplier_name)
+        if not best:
+            return dict(passages=[], note=f"No supplier called '{a.supplier_name}' is on record.")
+        sid = UUID(best.key)
+    r = await routes_docs.search_contracts(a.query, sid, 5, "hybrid+rerank", p)
+    passages = [dict(supplier=names.get(h["supplier_id"]), section=h["section"], text=h["text"]) for h in r["hits"]]
+    return dict(passages=passages, note="Each passage applies only to the supplier named on it. If the supplier "
+                "asked about is not named on any passage, say there is no contract on record for them.")
+
+
 TOOLS: dict[str, Tool] = {t.name: t for t in [
     Tool("list_purchase_orders", "List purchase orders with supplier, total and latest validation result, "
          "optionally filtered by workflow state.", ListPOs, "viewer", False, lambda p, a: _list_pos(p, a)),
@@ -131,8 +148,8 @@ TOOLS: dict[str, Tool] = {t.name: t for t in [
     Tool("validate_purchase_order", "WRITE: run and record validation again (price, MRP, MOQ, MOV, GST, totals, contract "
          "price). Only when the user asks to validate; the latest result is already in the list and get tools.",
          PoId, "buyer", True, lambda p, a: _one_po(p, a.po_id, lambda i: routes.validate(i, p))),
-    Tool("search_contracts", "Search supplier contracts; returns cited clauses.", SearchContracts, "viewer", False,
-         lambda p, a: _w(routes_docs.search_contracts(a.query, a.supplier_id, 5, "hybrid+rerank", p))),
+    Tool("search_contracts", "Search supplier contracts; returns clauses, each labelled with its supplier.",
+         SearchContracts, "viewer", False, lambda p, a: _search(p, a)),
     Tool("resolve_supplier", "Match a messy supplier name to a supplier in master data.", SupplierName, "viewer", False,
          lambda p, a: _w(routes_ops.resolve_supplier(routes_ops.ResolveIn(name=a.name), p))),
     Tool("get_supplier_scorecard", "Validation and workflow history summary for a supplier.", SupplierId, "viewer", False,

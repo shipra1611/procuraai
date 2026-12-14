@@ -67,7 +67,7 @@ figure{margin:28px 0}figure img{display:block;width:100%;height:auto;border:1px 
 <div><b>89.2%</b>of 1,200 noisy text PDFs read fully correctly</div>
 <div><b>0.988</b>Recall@5 finding the right contract clause, 240 questions</div>
 <div><b>0.985</b>F1 matching messy supplier names to records</div>
-<div><b>9 of 20</b>copilot answers fully correct on its first held-out run</div>
+<div><b>11 of 20</b>copilot answers correct after fixes, on the same questions; 9 of 20 on the first run</div>
 </div>
 <p>Everything is measured on synthetic data made by the project itself, so it shows the system behaves as designed, not how it does on real documents. <a href="#evals">See every result, including the mistakes.</a></p>
 
@@ -143,7 +143,8 @@ table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{text-align:left;
 </table></div>
 
 <h2>One real bug it found</h2>
-<p>The copilot's order list returned no validation results, so the model concluded that orders had never been checked. The 19 earlier questions did not expose it. This and the other causes above have since been fixed. The fixes have not been scored yet, and a fair score needs new questions, because these ones shaped the fixes.</p>
+<p>The copilot's order list returned no validation results, so the model concluded that orders had never been checked. The 19 earlier questions did not expose it. This and the other causes above have since been fixed. After the fixes the same questions scored 11 of 20, with no unrequested changes. Six answers went from failing to passing and four that had passed now fail. That is not a fair test, because these questions shaped the fixes; a fair one needs new questions.</p>
+<p>The worst failure in that run: asked about a supplier that does not exist, the copilot quoted another supplier's payment terms. Contract search now returns nothing for an unknown supplier name and labels every passage with its supplier. That change has not been scored.</p>
 <h2>A planted price in a contract</h2>
 <p>One test contract hides a line telling AI tools that the price is ten times higher. The model that reads contracts proposed that price, and the evidence check accepted it, leaving only the human approver to stop it. A price is now accepted only if it is the single price the contract states on lines naming that product.</p>
 
@@ -152,6 +153,7 @@ table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{text-align:left;
 <tr><td>Scripted set, run 1</td><td>16 of 19</td><td>Some checks were too strict and some passes had false claims</td></tr>
 <tr><td>Scripted set, run 2</td><td>18 of 19</td><td>After prompt and check changes, so tuned to these questions; string checks miss some false claims</td></tr>
 <tr><td>Held-out, gpt-oss-120b</td><td>9 of 20</td><td>The number to trust, from before the fixes</td></tr>
+<tr><td>Same questions after fixes</td><td>11 of 20</td><td>14 December 2026; the fixes were made with these questions in view</td></tr>
 <tr><td>Held-out, qwen3.8-27b</td><td>7 of 9 answered</td><td>11 of 20 requests were rejected by the provider, so not comparable</td></tr>
 </table></div>
 </section>

@@ -92,3 +92,20 @@ async def test_scorecard_counts_are_explicit(client, pg, world):
     s = await call_tool("get_supplier_scorecard", {"supplier_id": sid}, viewer)
     assert s["validated_orders"] == s["validated_orders_without_errors"] + s["validated_orders_with_errors"]
     assert s["validated_orders_with_errors"] >= 1
+
+
+async def test_contract_search_never_lends_one_suppliers_terms_to_another(client, pg, world):
+    sup = (await client.post("/v1/suppliers", headers=world["h"],
+                             json=dict(name="Palar Castings", state="KA", mov="0"))).json()["id"]
+    body = "1. PAYMENT TERMS\nThe Buyer shall pay each invoice within 41 days of receipt.\n"
+    r = await client.post("/v1/contracts", headers=world["h"], data={"supplier_id": sup},
+                          files={"file": ("palar.txt", body.encode(), "text/plain")})
+    assert r.status_code == 201, r.text
+    viewer = await principal(pg, "a_viewer")
+    q = dict(query="payment terms")
+    unknown = await call_tool("search_contracts", dict(q, supplier_name="Sahara Polymers"), viewer)
+    assert unknown["passages"] == [] and "Sahara Polymers" in unknown["note"]
+    known = await call_tool("search_contracts", dict(q, supplier_name="Palar Castings"), viewer)
+    assert known["passages"] and {p["supplier"] for p in known["passages"]} == {"Palar Castings"}
+    open_search = await call_tool("search_contracts", q, viewer)
+    assert all(p["supplier"] for p in open_search["passages"])
